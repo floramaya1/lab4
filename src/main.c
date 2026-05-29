@@ -37,70 +37,8 @@
 #endif
 
 #include "placa.h"
-#include "chip.h"
-#include "digital.h"
-#include <stdio.h>
 
 /* === Macros definitions ====================================================================== */
-#define LED_R_PORT 2
-#define LED_R_PIN  0
-#define LED_R_FUNC SCU_MODE_FUNC4
-#define LED_R_GPIO 5
-#define LED_R_BIT  0
-
-#define LED_G_PORT 2
-#define LED_G_PIN  1
-#define LED_G_FUNC SCU_MODE_FUNC4
-#define LED_G_GPIO 5
-#define LED_G_BIT  1
-
-#define LED_B_PORT 2
-#define LED_B_PIN  2
-#define LED_B_FUNC SCU_MODE_FUNC4
-#define LED_B_GPIO 5
-#define LED_B_BIT  2
-
-#define LED_1_PORT 2
-#define LED_1_PIN  10
-#define LED_1_FUNC SCU_MODE_FUNC0
-#define LED_1_GPIO 0
-#define LED_1_BIT  14
-
-#define LED_2_PORT 2
-#define LED_2_PIN  11
-#define LED_2_FUNC SCU_MODE_FUNC0
-#define LED_2_GPIO 1
-#define LED_2_BIT  11
-
-#define LED_3_PORT 2
-#define LED_3_PIN  12
-#define LED_3_FUNC SCU_MODE_FUNC0
-#define LED_3_GPIO 1
-#define LED_3_BIT  12
-
-#define TEC_1_PORT 1
-#define TEC_1_PIN  0
-#define TEC_1_FUNC SCU_MODE_FUNC0
-#define TEC_1_GPIO 0
-#define TEC_1_BIT  4
-
-#define TEC_2_PORT 1
-#define TEC_2_PIN  1
-#define TEC_2_FUNC SCU_MODE_FUNC0
-#define TEC_2_GPIO 0
-#define TEC_2_BIT  8
-
-#define TEC_3_PORT 1
-#define TEC_3_PIN  2
-#define TEC_3_FUNC SCU_MODE_FUNC0
-#define TEC_3_GPIO 0
-#define TEC_3_BIT  9
-
-#define TEC_4_PORT 1
-#define TEC_4_PIN  6
-#define TEC_4_FUNC SCU_MODE_FUNC0
-#define TEC_4_GPIO 1
-#define TEC_4_BIT  9
 
 /* === Private data type declarations ========================================================== */
 
@@ -118,122 +56,32 @@ typedef enum rgb_color_e {
 
 /* === Private variable declarations =========================================================== */
 
-digital_output_t led_verde; //el puntero representa al objeto
-
 /* === Private function declarations =========================================================== */
 
-/**
- * @brief Function to configure pins and gpio bits used by board leds
- */
-static void ConfigureLeds(void);
+/** @brief Function to flash RGB led in sequence */
+static void FlashLed(board_t board);
 
-/**
- * @brief Function to configure pins and gpio bits used by board keys
- */
-static void ConfigureKeys(void);
+/** @brief Function to switch on and off a led with two keys */
+static void SwitchLed(board_t board);
 
-/**
- * @brief Function to flash RGB led in sequence
- */
-static void FlashLed(void);
+/** @brief Function to switch on and off a led with a single key */
+static void ToggleLed(board_t board);
 
-/**
- * @brief Function to switch on and off a led with two keys
- */
-static void SwitchLed(void);
+/** @brief Function to turn on a led while a key is pressed */
+static void TestLed(board_t board);
 
-/**
- * @brief Function to switch on and off a led with a single key
- */
-static void ToggleLed(void);
-
-/**
- * @brief Function to turn on a led while a key is pressed
- */
-static void TestLed(void);
-
-/**
- * @brief Function to generate a delay of approximately 100 ms
- */
+/** @brief Function to generate a delay of approximately 100 ms */
 static void Delay(void);
 
 /* === Public variable definitions ============================================================= */
-
-digital_output_t led_verde;    //led 3
-digital_output_t led_rojo;     //led 2
-digital_output_t led_amarillo; //led1
-digital_output_t led_rgb1;
-digital_output_t led_rgb2;
-digital_output_t led_rgb3;
-digital_input_t tecla_uno;
-digital_input_t tecla_dos;
-digital_input_t tecla_tres;
-digital_input_t tecla_cuatro;
 
 /* === Private variable definitions ============================================================ */
 
 /* === Private function implementation ========================================================= */
 
-static void ConfigureLeds(struct board_s * self) {
-    Chip_SCU_PinMuxSet(LED_R_PORT, LED_R_PIN, SCU_MODE_INBUFF_EN | SCU_MODE_INACT | LED_R_FUNC);
-    led_rgb1 = DigitalOutputCreate(LED_R_GPIO, LED_R_BIT);
-    //Chip_GPIO_SetPinState(LPC_GPIO_PORT, LED_R_GPIO, LED_R_BIT, false);
-   // Chip_GPIO_SetPinDIR(LPC_GPIO_PORT, LED_R_GPIO, LED_R_BIT, true);
-
-    Chip_SCU_PinMuxSet(LED_G_PORT, LED_G_PIN, SCU_MODE_INBUFF_EN | SCU_MODE_INACT | LED_G_FUNC);
-    led_rgb2 = DigitalOutputCreate(LED_G_GPIO, LED_G_BIT);
-   // Chip_GPIO_SetPinState(LPC_GPIO_PORT, LED_G_GPIO, LED_G_BIT, false);
-   // Chip_GPIO_SetPinDIR(LPC_GPIO_PORT, LED_G_GPIO, LED_G_BIT, true);
-
-    Chip_SCU_PinMuxSet(LED_B_PORT, LED_B_PIN, SCU_MODE_INBUFF_EN | SCU_MODE_INACT | LED_B_FUNC);
-    led_rgb3 = DigitalOutputCreate(LED_B_GPIO, LED_B_BIT);
-    //Chip_GPIO_SetPinState(LPC_GPIO_PORT, LED_B_GPIO, LED_B_BIT, false);
-    //Chip_GPIO_SetPinDIR(LPC_GPIO_PORT, LED_B_GPIO, LED_B_BIT, true);
-
-    /******************/
-
-    Chip_SCU_PinMuxSet(LED_1_PORT, LED_1_PIN, SCU_MODE_INBUFF_EN | SCU_MODE_INACT | LED_1_FUNC);
-    led_amarillo = DigitalOutputCreate(LED_1_GPIO, LED_1_PIN);
-    //Chip_GPIO_SetPinState(LPC_GPIO_PORT, LED_1_GPIO, LED_1_BIT, false);
-    //Chip_GPIO_SetPinDIR(LPC_GPIO_PORT, LED_1_GPIO, LED_1_BIT, true);
-
-    Chip_SCU_PinMuxSet(LED_2_PORT, LED_2_PIN, SCU_MODE_INBUFF_EN | SCU_MODE_INACT | LED_2_FUNC);
-    led_rojo = DigitalOutputCreate(LED_2_GPIO, LED_2_PIN);
-   // Chip_GPIO_SetPinState(LPC_GPIO_PORT, LED_2_GPIO, LED_2_BIT, false);
-   // Chip_GPIO_SetPinDIR(LPC_GPIO_PORT, LED_2_GPIO, LED_2_BIT, true);
-
-    Chip_SCU_PinMuxSet(LED_3_PORT, LED_3_PIN, SCU_MODE_INBUFF_EN | SCU_MODE_INACT | LED_3_FUNC);
-    led_verde = DigitalOutputCreate(LED_3_GPIO, LED_3_BIT);
-   // Chip_GPIO_SetPinState(LPC_GPIO_PORT, LED_3_GPIO, LED_3_BIT, false);
-    //Chip_GPIO_SetPinDIR(LPC_GPIO_PORT, LED_3_GPIO, LED_3_BIT, true);
-}
-
-static void ConfigureKeys(struct board_s * self) {
-    Chip_SCU_PinMuxSet(TEC_1_PORT, TEC_1_PIN, SCU_MODE_INBUFF_EN | SCU_MODE_PULLUP | TEC_1_FUNC);
-    //Chip_GPIO_SetPinDIR(LPC_GPIO_PORT, TEC_1_GPIO, TEC_1_BIT, false);
-    tecla_uno = DigitalInputCreate(TEC_1_GPIO, TEC_1_BIT, true);
-
-    Chip_SCU_PinMuxSet(TEC_2_PORT, TEC_2_PIN, SCU_MODE_INBUFF_EN | SCU_MODE_PULLUP | TEC_2_FUNC);
-    //Chip_GPIO_SetPinDIR(LPC_GPIO_PORT, TEC_2_GPIO, TEC_2_BIT, false);
-    tecla_dos = DigitalInputCreate(TEC_2_GPIO, TEC_2_BIT, true);
-
-    Chip_SCU_PinMuxSet(TEC_3_PORT, TEC_3_PIN, SCU_MODE_INBUFF_EN | SCU_MODE_PULLUP | TEC_3_FUNC);
-    tecla_tres = DigitalInputCreate(TEC_3_GPIO, TEC_3_BIT, true);
-    //Chip_GPIO_SetPinDIR(LPC_GPIO_PORT, TEC_3_GPIO, TEC_3_BIT, false);
-
-    Chip_SCU_PinMuxSet(TEC_4_PORT, TEC_4_PIN, SCU_MODE_INBUFF_EN | SCU_MODE_PULLUP | TEC_4_FUNC);
-    tecla_cuatro = DigitalInputCreate(TEC_4_GPIO, TEC_4_BIT, true);
-    //Chip_GPIO_SetPinDIR(LPC_GPIO_PORT, TEC_4_GPIO, TEC_4_BIT, false);
-}
-
-static void FlashLed(void) {
+static void FlashLed(board_t board) {
     static int divisor = 0;
     static rgb_color_t state = LED_BLUE_OFF;
-
-    //creo el objeto, como abro a un archivo
-    led_amarillo = DigitalOutputCreate(LED_1_GPIO, LED_1_BIT);
-    led_rojo     = DigitalOutputCreate(LED_2_GPIO, LED_2_BIT);
-    led_verde = DigitalOutputCreate(LED_3_GPIO, LED_3_BIT);
 
     divisor++;
     if (divisor == 5) {
@@ -241,64 +89,43 @@ static void FlashLed(void) {
         state = (state + 1) % (LED_BLUE_OFF + 1);
         switch (state) {
         case LED_RED_ON:
-            //Chip_GPIO_SetPinState(LPC_GPIO_PORT, LED_R_GPIO, LED_R_BIT, true);
-            DigitalOutputActivate(led_rgb1);
+            DigitalOutputActivate(board->led_rgb1);
             break;
         case LED_GREEN_ON:
-            //Chip_GPIO_SetPinState(LPC_GPIO_PORT, LED_G_GPIO, LED_G_BIT, true);
-            DigitalOutputActivate(led_rgb2);
+            DigitalOutputActivate(board->led_rgb2);
             break;
         case LED_BLUE_ON:
-           // Chip_GPIO_SetPinState(LPC_GPIO_PORT, LED_B_GPIO, LED_B_BIT, true);
-            DigitalOutputActivate(led_rgb3);
+            DigitalOutputActivate(board->led_rgb3);
             break;
         default:
-           // Chip_GPIO_SetPinState(LPC_GPIO_PORT, LED_R_GPIO, LED_R_BIT, false);
-           // Chip_GPIO_SetPinState(LPC_GPIO_PORT, LED_G_GPIO, LED_G_BIT, false);
-           // Chip_GPIO_SetPinState(LPC_GPIO_PORT, LED_B_GPIO, LED_B_BIT, false);
-            DigitalOutputDeactivate(led_rgb1);
-            DigitalOutputDeactivate(led_rgb2);
-            DigitalOutputDeactivate(led_rgb3);
+            DigitalOutputDeactivate(board->led_rgb1);
+            DigitalOutputDeactivate(board->led_rgb2);
+            DigitalOutputDeactivate(board->led_rgb3);
             break;
         }
     }
 }
 
-static void SwitchLed(void) {
-    //if (Chip_GPIO_ReadPortBit(LPC_GPIO_PORT, TEC_1_GPIO, TEC_1_BIT) == 0) {
-    //Chip_GPIO_SetPinState(LPC_GPIO_PORT, LED_1_GPIO, LED_1_BIT, true);
-    if(DigitalInputGetState(tecla_uno)){
-        DigitalOutputActivate(led_rojo);
+static void SwitchLed(board_t board) {
+    if (DigitalInputGetState(board->tecla_uno)) {
+        DigitalOutputActivate(board->led_rojo);
     }
-    if(DigitalInputGetState(tecla_dos)){
-        DigitalOutputDeactivate(led_rojo);
-        
+    if (DigitalInputGetState(board->tecla_dos)) {
+        DigitalOutputDeactivate(board->led_rojo);
     }
-   // if (Chip_GPIO_ReadPortBit(LPC_GPIO_PORT, TEC_2_GPIO, TEC_2_BIT) == 0) {
-    //Chip_GPIO_SetPinState(LPC_GPIO_PORT, LED_1_GPIO, LED_1_BIT, false);
-  
-    
 }
 
-static void ToggleLed(void) {
-    //bool current_state;
-   // current_state = (Chip_GPIO_ReadPortBit(LPC_GPIO_PORT, TEC_3_GPIO, TEC_3_BIT) == 0);
-   // if ((current_state) && (!last_state)) {
-    //Chip_GPIO_SetPinToggle(LPC_GPIO_PORT, LED_2_GPIO, LED_2_BIT);
-    if (DigitalInputHasActivated(tecla_tres)) {
-        DigitalOutputToggle(led_amarillo);
+static void ToggleLed(board_t board) {
+    if (DigitalInputHasActivated(board->tecla_tres)) {
+        DigitalOutputToggle(board->led_amarillo);
     }
-   // last_state = current_state;
 }
 
-static void TestLed(void) {
-   if (DigitalInputGetState(tecla_cuatro)) {
-        DigitalOutputActivate(led_verde);
-       // Chip_GPIO_SetPinState(LPC_GPIO_PORT, LED_3_GPIO, LED_3_BIT, true);
+static void TestLed(board_t board) {
+    if (DigitalInputGetState(board->tecla_cuatro)) {
+        DigitalOutputActivate(board->led_verde);
     } else {
-       // Chip_GPIO_SetPinState(LPC_GPIO_PORT, LED_3_GPIO, LED_3_BIT, false);
-        DigitalOutputDeactivate(led_verde);
-        //busco donde interactua con el led verde y lo reemplazo por mi objeto
+        DigitalOutputDeactivate(board->led_verde);
     }
 }
 
@@ -313,16 +140,13 @@ static void Delay(void) {
 /* === Public function implementation ========================================================== */
 
 int main(void) {
-   // BoardSetup();
-   // ConfigureLeds();
-   // ConfigureKeys();
-   board_t placa = BoardCreate();
+    board_t placa = BoardCreate();
 
     while (true) {
-        FlashLed();
-        SwitchLed();
-        ToggleLed();
-        TestLed();
+        FlashLed(placa);
+        SwitchLed(placa);
+        ToggleLed(placa);
+        TestLed(placa);
         Delay();
     }
     return 0;
